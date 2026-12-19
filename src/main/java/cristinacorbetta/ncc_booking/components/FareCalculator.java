@@ -15,12 +15,12 @@ public class FareCalculator {
         this.pricePerHour = pricePerHour;
     }
 
-    // Transfer: da un indirizzo a un altro, si paga a km
+    // Transfer: point-to-point ride, charged per km
     public double calculateTransfer(double km) {
         return km * pricePerKm;
     }
 
-    // Servizio a disposizione: si paga a ore
+    // Hourly service: car and driver at disposal, charged per hour
     public double calculateHourly(double hours) {
         return hours * pricePerHour;
     }
