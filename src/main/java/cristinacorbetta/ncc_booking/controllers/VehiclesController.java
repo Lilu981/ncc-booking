@@ -6,6 +6,7 @@ import cristinacorbetta.ncc_booking.services.VehiclesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,12 +36,14 @@ public class VehiclesController {
     // POST /vehicles
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public Vehicle create(@RequestBody @Validated NewVehicleDTO body) {
         return vehiclesService.save(body);
     }
 
     // PUT /vehicles/{vehicleId}
     @PutMapping("/{vehicleId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public Vehicle update(@PathVariable UUID vehicleId, @RequestBody @Validated NewVehicleDTO body) {
         return vehiclesService.findByIdAndUpdate(vehicleId, body);
     }
@@ -48,6 +51,7 @@ public class VehiclesController {
     // DELETE /vehicles/{vehicleId}
     @DeleteMapping("/{vehicleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public void delete(@PathVariable UUID vehicleId) {
         vehiclesService.findByIdAndDelete(vehicleId);
     }

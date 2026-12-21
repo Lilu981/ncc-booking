@@ -5,6 +5,7 @@ import cristinacorbetta.ncc_booking.payloads.NewExtraDTO;
 import cristinacorbetta.ncc_booking.services.ExtrasService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,17 +31,20 @@ public class ExtrasController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public Extra create(@RequestBody @Validated NewExtraDTO body) {
         return extrasService.save(body);
     }
 
     @PutMapping("/{extraId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public Extra update(@PathVariable UUID extraId, @RequestBody @Validated NewExtraDTO body) {
         return extrasService.findByIdAndUpdate(extraId, body);
     }
 
     @DeleteMapping("/{extraId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public void delete(@PathVariable UUID extraId) {
         extrasService.findByIdAndDelete(extraId);
     }
