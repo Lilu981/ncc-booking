@@ -10,5 +10,6 @@ import java.util.UUID;
 @Repository
 public interface VehiclesRepository extends JpaRepository<Vehicle, UUID> {
     boolean existsByPlate(String plate);
+
     List<Vehicle> findByMaxPassengersGreaterThanEqualOrderByPricePerKmAsc(int passengers);
 }

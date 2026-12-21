@@ -1,6 +1,7 @@
 package cristinacorbetta.ncc_booking.entities;
 
 import jakarta.persistence.*;
+
 import java.util.UUID;
 
 @Entity

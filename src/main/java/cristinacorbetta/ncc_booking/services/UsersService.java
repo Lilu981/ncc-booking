@@ -50,6 +50,7 @@ public class UsersService {
         return usersRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User with email " + email + " not found"));
     }
+
     public Page<User> findAll(int page, int size, String sortBy) {
         if (size > 50) size = 50;
         return usersRepository.findAll(PageRequest.of(page, size, Sort.by(sortBy)));

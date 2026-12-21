@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class NccBookingApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(NccBookingApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(NccBookingApplication.class, args);
+    }
 
 }

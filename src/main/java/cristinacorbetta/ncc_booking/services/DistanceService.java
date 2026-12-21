@@ -40,7 +40,8 @@ public class DistanceService {
         List<NominatimResultDTO> results = restClient.get()
                 .uri("https://nominatim.openstreetmap.org/search?q={address}&format=json&limit=1", address)
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<NominatimResultDTO>>() {});
+                .body(new ParameterizedTypeReference<List<NominatimResultDTO>>() {
+                });
 
         if (results == null || results.isEmpty()) {
             throw new BadRequestException("Address not found: " + address);

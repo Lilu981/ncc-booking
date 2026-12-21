@@ -1,6 +1,7 @@
 package cristinacorbetta.ncc_booking.entities;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.UUID;
 

@@ -11,6 +11,8 @@ import java.util.UUID;
 @Repository
 public interface DriverProfilesRepository extends JpaRepository<DriverProfile, UUID> {
     Optional<DriverProfile> findByUser(User user);
+
     boolean existsByUser(User user);
+
     boolean existsByLicenseNumber(String licenseNumber);
 }
