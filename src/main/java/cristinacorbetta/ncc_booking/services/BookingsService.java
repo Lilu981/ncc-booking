@@ -3,7 +3,9 @@ package cristinacorbetta.ncc_booking.services;
 import cristinacorbetta.ncc_booking.components.FareCalculator;
 import cristinacorbetta.ncc_booking.entities.*;
 import cristinacorbetta.ncc_booking.exceptions.BadRequestException;
+import cristinacorbetta.ncc_booking.exceptions.ForbiddenException;
 import cristinacorbetta.ncc_booking.exceptions.NotFoundException;
+import cristinacorbetta.ncc_booking.payloads.AssignDriverDTO;
 import cristinacorbetta.ncc_booking.payloads.NewHourlyBookingDTO;
 import cristinacorbetta.ncc_booking.payloads.NewTransferBookingDTO;
 import cristinacorbetta.ncc_booking.repositories.BookingsRepository;
@@ -33,6 +35,9 @@ public class BookingsService {
 
     @Autowired
     private FareCalculator fareCalculator;
+
+    @Autowired
+    private UsersService usersService;
 
     // ---------- Create ----------
 
@@ -79,6 +84,46 @@ public class BookingsService {
 
     public Booking findById(UUID id) {
         return bookingsRepository.findById(id).orElseThrow(() -> new NotFoundException(id));
+    }
+
+    // ---------- Lifecycle ----------
+
+    public Booking assignDriver(UUID bookingId, AssignDriverDTO body) {
+        Booking booking = findById(bookingId);
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BadRequestException("Only pending bookings can be assigned");
+        }
+        User driver = usersService.findById(body.driverId());
+        if (driver.getRole() != Role.DRIVER) {
+            throw new BadRequestException("User " + body.driverId() + " is not a driver");
+        }
+        booking.setDriver(driver);
+        booking.setStatus(BookingStatus.CONFIRMED);
+        return bookingsRepository.save(booking);
+    }
+
+    public Booking complete(UUID bookingId, User currentDriver) {
+        Booking booking = findById(bookingId);
+        if (booking.getDriver() == null || !booking.getDriver().getId().equals(currentDriver.getId())) {
+            throw new ForbiddenException("This ride is not assigned to you");
+        }
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new BadRequestException("Only confirmed bookings can be completed");
+        }
+        booking.setStatus(BookingStatus.COMPLETED);
+        return bookingsRepository.save(booking);
+    }
+
+    public Booking cancel(UUID bookingId, User currentClient) {
+        Booking booking = findById(bookingId);
+        if (!booking.getClient().getId().equals(currentClient.getId())) {
+            throw new ForbiddenException("You can only cancel your own bookings");
+        }
+        if (booking.getStatus() == BookingStatus.COMPLETED || booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new BadRequestException("This booking can no longer be cancelled");
+        }
+        booking.setStatus(BookingStatus.CANCELLED);
+        return bookingsRepository.save(booking);
     }
 
     // ---------- Business rules ----------

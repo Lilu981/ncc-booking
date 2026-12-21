@@ -70,6 +70,13 @@ public class ExceptionsHandler {
         return new ErrorsDTO("You don't have permission to access this resource", LocalDateTime.now());
     }
 
+    // 403 - resource belongs to someone else
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorsDTO handleOwnForbidden(ForbiddenException ex) {
+        return new ErrorsDTO(ex.getMessage(), LocalDateTime.now());
+    }
+
     // 500 - anything unexpected
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)

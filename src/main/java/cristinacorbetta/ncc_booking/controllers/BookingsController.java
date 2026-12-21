@@ -2,6 +2,7 @@ package cristinacorbetta.ncc_booking.controllers;
 
 import cristinacorbetta.ncc_booking.entities.Booking;
 import cristinacorbetta.ncc_booking.entities.User;
+import cristinacorbetta.ncc_booking.payloads.AssignDriverDTO;
 import cristinacorbetta.ncc_booking.payloads.NewHourlyBookingDTO;
 import cristinacorbetta.ncc_booking.payloads.NewTransferBookingDTO;
 import cristinacorbetta.ncc_booking.services.BookingsService;
@@ -78,5 +79,28 @@ public class BookingsController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public Booking getById(@PathVariable UUID bookingId) {
         return bookingsService.findById(bookingId);
+    }
+
+    // ----- Lifecycle -----
+
+    // PATCH /bookings/{bookingId}/assign  (ADMIN)
+    @PatchMapping("/{bookingId}/assign")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Booking assignDriver(@PathVariable UUID bookingId, @RequestBody @Validated AssignDriverDTO body) {
+        return bookingsService.assignDriver(bookingId, body);
+    }
+
+    // PATCH /bookings/{bookingId}/complete  (DRIVER)
+    @PatchMapping("/{bookingId}/complete")
+    @PreAuthorize("hasAuthority('DRIVER')")
+    public Booking complete(@PathVariable UUID bookingId, @AuthenticationPrincipal User currentUser) {
+        return bookingsService.complete(bookingId, currentUser);
+    }
+
+    // PATCH /bookings/{bookingId}/cancel  (CLIENT)
+    @PatchMapping("/{bookingId}/cancel")
+    @PreAuthorize("hasAuthority('CLIENT')")
+    public Booking cancel(@PathVariable UUID bookingId, @AuthenticationPrincipal User currentUser) {
+        return bookingsService.cancel(bookingId, currentUser);
     }
 }
