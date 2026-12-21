@@ -17,9 +17,6 @@ public record NewTransferBookingDTO(
         @NotBlank(message = "Drop-off address is required")
         String dropoffAddress,
 
-        @Positive(message = "Distance must be greater than 0")
-        double distanceKm,
-
         @Min(value = 1, message = "At least 1 passenger")
         int passengers,
 

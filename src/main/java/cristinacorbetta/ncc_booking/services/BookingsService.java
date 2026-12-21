@@ -38,6 +38,9 @@ public class BookingsService {
     @Autowired
     private UsersService usersService;
 
+    @Autowired
+    private DistanceService distanceService;
+
     // ---------- Create ----------
 
     public Booking createTransfer(User client, NewTransferBookingDTO body) {
@@ -45,10 +48,12 @@ public class BookingsService {
         checkPassengers(vehicle, body.passengers());
         List<Extra> extras = loadExtras(body.extraIds());
 
+        double distanceKm = distanceService.calculateKm(body.pickupAddress(), body.dropoffAddress());
+
         TransferBooking booking = new TransferBooking(body.pickupDateTime(), body.pickupAddress(),
-                body.passengers(), client, vehicle, body.dropoffAddress(), body.distanceKm());
+                body.passengers(), client, vehicle, body.dropoffAddress(), distanceKm);
         booking.setExtras(extras);
-        booking.setPrice(fareCalculator.calculateTransfer(vehicle, body.distanceKm()) + sumExtras(extras));
+        booking.setPrice(fareCalculator.calculateTransfer(vehicle, distanceKm) + sumExtras(extras));
         return bookingsRepository.save(booking);
     }
 
