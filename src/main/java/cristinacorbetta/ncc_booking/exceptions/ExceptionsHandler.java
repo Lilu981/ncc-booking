@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -49,11 +50,11 @@ public class ExceptionsHandler {
         return new ErrorsDTO("Invalid value for parameter '" + ex.getName() + "'", LocalDateTime.now());
     }
 
-    // 404 - resource not found
-    @ExceptionHandler(NotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorsDTO handleNotFound(NotFoundException ex) {
-        return new ErrorsDTO(ex.getMessage(), LocalDateTime.now());
+    // 400 - uploaded file too large
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorsDTO handleMaxSize(MaxUploadSizeExceededException ex) {
+        return new ErrorsDTO("File is too large, maximum size is 5MB", LocalDateTime.now());
     }
 
     // 401 - not authenticated (wrong credentials, missing or invalid token)
@@ -74,6 +75,13 @@ public class ExceptionsHandler {
     @ExceptionHandler(ForbiddenException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorsDTO handleOwnForbidden(ForbiddenException ex) {
+        return new ErrorsDTO(ex.getMessage(), LocalDateTime.now());
+    }
+
+    // 404 - resource not found
+    @ExceptionHandler(NotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorsDTO handleNotFound(NotFoundException ex) {
         return new ErrorsDTO(ex.getMessage(), LocalDateTime.now());
     }
 

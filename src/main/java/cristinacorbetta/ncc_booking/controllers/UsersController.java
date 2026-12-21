@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -33,6 +34,13 @@ public class UsersController {
     public User updateMyProfile(@AuthenticationPrincipal User currentUser,
                                 @RequestBody @Validated UpdateUserDTO body) {
         return usersService.updateProfile(currentUser, body);
+    }
+
+    // PATCH /users/me/avatar  (form-data, key: "avatar")
+    @PatchMapping("/me/avatar")
+    public User uploadAvatar(@AuthenticationPrincipal User currentUser,
+                             @RequestParam("avatar") MultipartFile file) {
+        return usersService.uploadAvatar(currentUser, file);
     }
 
     // ----- Admin only -----

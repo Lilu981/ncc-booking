@@ -1,5 +1,7 @@
 package cristinacorbetta.ncc_booking.services;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import cristinacorbetta.ncc_booking.entities.User;
 import cristinacorbetta.ncc_booking.exceptions.BadRequestException;
 import cristinacorbetta.ncc_booking.exceptions.NotFoundException;
@@ -13,7 +15,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -24,6 +29,9 @@ public class UsersService {
 
     @Autowired
     private PasswordEncoder bcrypt;
+
+    @Autowired
+    private Cloudinary cloudinary;
 
     public User save(NewUserDTO body) {
         if (usersRepository.existsByEmail(body.email())) {
@@ -58,5 +66,21 @@ public class UsersService {
         User found = findById(userId);
         found.setRole(body.role());
         return usersRepository.save(found);
+    }
+
+    public User uploadAvatar(User currentUser, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Please select an image to upload");
+        }
+        if (file.getContentType() == null || !file.getContentType().startsWith("image/")) {
+            throw new BadRequestException("Only image files are allowed");
+        }
+        try {
+            Map result = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.emptyMap());
+            currentUser.setAvatarUrl((String) result.get("secure_url"));
+            return usersRepository.save(currentUser);
+        } catch (IOException ex) {
+            throw new BadRequestException("Image upload failed, please try again");
+        }
     }
 }
