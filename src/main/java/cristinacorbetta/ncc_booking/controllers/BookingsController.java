@@ -1,6 +1,7 @@
 package cristinacorbetta.ncc_booking.controllers;
 
 import cristinacorbetta.ncc_booking.entities.Booking;
+import cristinacorbetta.ncc_booking.entities.BookingStatus;
 import cristinacorbetta.ncc_booking.entities.User;
 import cristinacorbetta.ncc_booking.payloads.AssignDriverDTO;
 import cristinacorbetta.ncc_booking.payloads.NewHourlyBookingDTO;
@@ -14,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @RestController
@@ -79,6 +81,17 @@ public class BookingsController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public Booking getById(@PathVariable UUID bookingId) {
         return bookingsService.findById(bookingId);
+    }
+
+    // GET /bookings/search?status=CONFIRMED&from=2026-12-01&to=2026-12-31
+    @GetMapping("/search")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Page<Booking> search(@RequestParam BookingStatus status,
+                                @RequestParam LocalDate from,
+                                @RequestParam LocalDate to,
+                                @RequestParam(defaultValue = "0") int page,
+                                @RequestParam(defaultValue = "10") int size) {
+        return bookingsService.search(status, from, to, page, size);
     }
 
     // ----- Lifecycle -----

@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -31,6 +32,12 @@ public class VehiclesController {
     @GetMapping("/{vehicleId}")
     public Vehicle getById(@PathVariable UUID vehicleId) {
         return vehiclesService.findById(vehicleId);
+    }
+
+    // GET /vehicles/capacity?passengers=5
+    @GetMapping("/capacity")
+    public List<Vehicle> getByCapacity(@RequestParam int passengers) {
+        return vehiclesService.findByCapacity(passengers);
     }
 
     // POST /vehicles

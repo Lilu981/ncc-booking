@@ -5,9 +5,7 @@ import cristinacorbetta.ncc_booking.entities.*;
 import cristinacorbetta.ncc_booking.exceptions.BadRequestException;
 import cristinacorbetta.ncc_booking.exceptions.ForbiddenException;
 import cristinacorbetta.ncc_booking.exceptions.NotFoundException;
-import cristinacorbetta.ncc_booking.payloads.AssignDriverDTO;
-import cristinacorbetta.ncc_booking.payloads.NewHourlyBookingDTO;
-import cristinacorbetta.ncc_booking.payloads.NewTransferBookingDTO;
+import cristinacorbetta.ncc_booking.payloads.*;
 import cristinacorbetta.ncc_booking.repositories.BookingsRepository;
 import cristinacorbetta.ncc_booking.repositories.ExtrasRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -124,6 +123,22 @@ public class BookingsService {
         }
         booking.setStatus(BookingStatus.CANCELLED);
         return bookingsRepository.save(booking);
+    }
+
+    // ---------- Queries ----------
+
+    public Page<Booking> search(BookingStatus status, LocalDate from, LocalDate to, int page, int size) {
+        Pageable pageable = PageRequest.of(page, Math.min(size, 50), Sort.by("pickupDateTime"));
+        return bookingsRepository.findByStatusAndPickupDateTimeBetween(
+                status, from.atStartOfDay(), to.plusDays(1).atStartOfDay(), pageable);
+    }
+
+    public List<MonthlyRevenueDTO> getMonthlyRevenue() {
+        return bookingsRepository.getMonthlyRevenue(BookingStatus.COMPLETED);
+    }
+
+    public List<DriverStatsDTO> getDriverStats() {
+        return bookingsRepository.getDriverStats(BookingStatus.COMPLETED);
     }
 
     // ---------- Business rules ----------

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -57,5 +58,9 @@ public class VehiclesService {
     public void findByIdAndDelete(UUID id) {
         Vehicle found = findById(id);
         vehiclesRepository.delete(found);
+    }
+
+    public List<Vehicle> findByCapacity(int passengers) {
+        return vehiclesRepository.findByMaxPassengersGreaterThanEqualOrderByPricePerKmAsc(passengers);
     }
 }
