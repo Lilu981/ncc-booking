@@ -1,12 +1,21 @@
 package cristinacorbetta.ncc_booking.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-public class User {
+@JsonIgnoreProperties({"password", "authorities", "enabled", "accountNonExpired",
+        "accountNonLocked", "credentialsNonExpired", "username"})
+public class User implements UserDetails {
 
     @Id
     @GeneratedValue
@@ -46,6 +55,25 @@ public class User {
         this.avatarUrl = "https://ui-avatars.com/api/?name=" + name + "+" + surname;
     }
 
+    // ---------- UserDetails ----------
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority(this.role.name()));
+    }
+
+    @Override
+    public String getUsername() {
+        return this.email;
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
+    }
+
+    // ---------- Getters & Setters ----------
+
     public UUID getId() {
         return id;
     }
@@ -72,10 +100,6 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
     }
 
     public void setPassword(String password) {
